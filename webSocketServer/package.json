@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "nodemon --watch . --ext ts --exec tsx index.ts",
     "start": "tsx index.ts",
+    "build": "tsc",
     "postinstall": "prisma generate"
   },
   "dependencies": {
