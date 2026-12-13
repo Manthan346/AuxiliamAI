@@ -1,10 +1,11 @@
 "use client"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Mail } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter } from "next/navigation"
+import axios from "axios"
 
 import { Button } from "@/components/ui/button"
 
@@ -14,12 +15,51 @@ import {
   SignupType,
   signupSchema,
 } from "@/lib/zod/user-validation"
-import { getApiErrorMessage, sendOtpToEmail, signUps } from "@/api"
+import { getApiErrorMessage, getUserEmail, sendOtpToEmail, signUps } from "@/api"
   
 export function LoginForm() {
   const [mode, setMode] = useState<"signup" | "signin">("signup")
   const [requestError, setRequestError] = useState("")
+  const [isCheckingSession, setIsCheckingSession] = useState(true)
   const router = useRouter()
+
+  useEffect(() => {
+    let active = true
+
+    getUserEmail()
+      .then(() => {
+        if (!active) return
+
+        const next = new URLSearchParams(window.location.search).get("next")
+        let destination = "/dashboard"
+
+        if (next) {
+          try {
+            const target = new URL(next, window.location.origin)
+            if (target.origin === window.location.origin) {
+              destination = `${target.pathname}${target.search}${target.hash}`
+            }
+          } catch (error) {
+            console.error("Invalid post-login redirect path:", error)
+          }
+        }
+
+        router.replace(destination)
+      })
+      .catch((error: unknown) => {
+        if (!active) return
+
+        if (!axios.isAxiosError(error) || error.response?.status !== 401) {
+          console.error("Failed to check the current session:", error)
+        }
+
+        setIsCheckingSession(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [router])
 
   const {
     register,
@@ -34,6 +74,14 @@ export function LoginForm() {
   })
 
   const isSignIn = mode === "signin"
+
+  if (isCheckingSession) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground" role="status">
+        Checking your session...
+      </div>
+    )
+  }
 
   const onSubmit = async (data: SignupType) => {
     setRequestError("")

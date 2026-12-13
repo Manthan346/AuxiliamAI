@@ -38,14 +38,17 @@ backend.interceptors.response.use(
 
   async (error) => {
     const originalRequest = error.config
+    const requestUrl = originalRequest?.url ?? ""
     const responseMessage = error.response?.data?.message
     const isEmailVerificationError =
       typeof responseMessage === "string" &&
       /not verified|verify your email/i.test(responseMessage)
+    const isRefreshRequest = requestUrl.includes("/api/v1/auth/refresh")
 
     if (
       error.response?.status === 401 &&
       !isEmailVerificationError &&
+      !isRefreshRequest &&
       !originalRequest._retry
     ) {
       originalRequest._retry = true
@@ -55,7 +58,15 @@ backend.interceptors.response.use(
 
         return backend(originalRequest)
       } catch (err) {
-        window.location.href = "/signups"
+        if (window.location.pathname !== "/signups") {
+          const signIn = new URL("/signups", window.location.origin)
+          signIn.searchParams.set(
+            "next",
+            `${window.location.pathname}${window.location.search}${window.location.hash}`
+          )
+          window.location.assign(signIn.toString())
+        }
+
         return Promise.reject(err)
       }
     }
