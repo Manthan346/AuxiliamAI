@@ -12,48 +12,72 @@ import { generateAccessToken, generateRefreshToken } from "../../utils/jwtAuth";
 
 
 
+
 const sendOtpToEmail = asyncHandler(async (req: Request, res: Response) => {
-    //get token from cookies
-    const token = req.cookies.accessToken
+
+    // Get token from cookies
+    const token = req.cookies.accessToken;
 
     if (!token) {
-        throw new ApiError(404, "access token not found please login again")
-
+        throw new ApiError(401, "Access token not found. Please login again");
     }
-    //decode the token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as TokenPayload
-    //get the email from cookie
-    const email = decoded.email
 
-    console.log(email)
-    console.log(decoded.id)
+    // Verify token
+    const decoded = jwt.verify(
+        token,
+        process.env.JWT_SECRET!
+    ) as TokenPayload;
 
-    //generate otp
-    const otp = String(crypto.randomInt(10000, 100000))
-    console.log(otp)
+    const email = decoded.email;
 
+    // OTP configuration
+    const otpLimit = 60 * 1000; // 60 seconds
+    const currentTime = new Date();
 
-    //send otp thorugh resend lib/resend
-    const otpToEmail = await ResendEmail(email, otp)
-    const saveOtp = await prisma.user.update({
-        where: { id: decoded.id },
+    // Generate OTP
+    const otp = String(crypto.randomInt(10000, 100000));
+
+    // Atomically check cooldown and update OTP
+    const saveOtp = await prisma.user.updateMany({
+        where: {
+            id: decoded.id,
+            OR: [
+                { otpLastSentAt: null },
+                {
+                    otpLastSentAt: {
+                        lte: new Date(currentTime.getTime() - otpLimit)
+                    }
+                }
+            ]
+        },
         data: {
             userOtp: otp,
-            otpExpires: new Date(Date.now() + 5 * 60 * 1000)
-
+            otpExpires: new Date(currentTime.getTime() + 5 * 60 * 1000),
+            otpLastSentAt: currentTime
         }
-    })
+    });
 
+    // Check whether the update succeeded
+    if (saveOtp.count === 0) {
+        throw new ApiError(
+            429,
+            "Please wait 60 seconds before requesting another OTP"
+        );
+    }
+
+    // Send OTP through Resend
+    await ResendEmail(email, otp);
 
     return res.status(200).json(
-        new ApiResponse(200, {
-            email,
+        new ApiResponse(
+            200,
+            { email },
+            "OTP sent successfully"
+        )
+    );
 
-        }, "otp send successfully")
-    )
+});
 
-
-})
 
 const verifyEmail = asyncHandler(async (req: Request, res: Response) => {
     const { otp } = req.body

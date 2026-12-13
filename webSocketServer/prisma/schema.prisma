@@ -23,6 +23,7 @@ model User {
   userOtp String
   otpExpires DateTime?
   interviews Interview[]
+  otpLastSentAt DateTime?
   isVerified Boolean @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
