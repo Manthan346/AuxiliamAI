@@ -9,7 +9,7 @@ export const ResendEmail = async (email: string, otp: string) => {
 
   try {
     return  await resend.emails.send({
-          from: 'Acme <onboarding@resend.dev>',
+          from: 'Auxiliam AI <noreply@auxiliamai.online>',
           to: email,
           subject: 'otp verification',
           html: emailSubject(otp)!,
