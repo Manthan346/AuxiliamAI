@@ -184,13 +184,11 @@ function VerticalMarqueeDemo() {
       aria-labelledby="testimonials-heading"
     >
       <div className="mx-auto max-w-6xl">
-        <div className="mx-auto mb-8 max-w-2xl text-center sm:mb-14">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary sm:mb-3 sm:text-sm">
-            Candidate stories
-          </p>
+        <div className="mx-auto mb-8 max-w-6xl text-center sm:mb-14">
+          
           <h2
             id="testimonials-heading"
-            className="text-2xl font-bold tracking-tight min-[400px]:text-3xl sm:text-4xl"
+            className="text-2xl font-bold tracking-tight min-[400px]:text-3xl sm:text-6xl"
           >
             Practice for the interview you want
           </h2>

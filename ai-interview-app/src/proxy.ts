@@ -11,27 +11,27 @@ export function proxy(request: NextRequest) {
 
   const hasToken = !!accessToken
 
-  // // Public authentication route
-  // if (pathname === "/signups") {
-  //   if (hasToken) {
-  //     return NextResponse.redirect(
-  //       new URL("/dashboard", request.url)
-  //     )
-  //   }
+  // Public authentication route
+  if (pathname === "/signups") {
+    if (hasToken) {
+      return NextResponse.redirect(
+        new URL("/dashboard", request.url)
+      )
+    }
 
-  //   return NextResponse.next()
-  // }
+    return NextResponse.next()
+  }
 
   // Homepage
-  // if (pathname === "/") {
-  //   if (hasToken) {
-  //     return NextResponse.redirect(
-  //       new URL("/dashboard", request.url)
-  //     )
-  //   }
+  if (pathname === "/") {
+    if (hasToken) {
+      return NextResponse.redirect(
+        new URL("/dashboard", request.url)
+      )
+    }
 
-  //   return NextResponse.next()
-  // }
+    return NextResponse.next()
+  }
 
   // Protect dashboard routes
   if (!hasToken) {
