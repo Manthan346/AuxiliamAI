@@ -6,6 +6,6 @@ export const HERO: HeroContent = {
   headlineAccent: "Ace It.",
   subtitle:
     "Your personal AI interview coach. Practice real-world interviews, get intelligent feedback, and turn your weaknesses into strengths.",
-  primaryCta: { label: "Start Practicing", href: "#waitlist" },
+  primaryCta: { label: "Start Practicing", href: "/signups" },
   secondaryCta: { label: "See How It Works", href: "#how-it-works" },
 };

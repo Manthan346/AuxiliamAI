@@ -13,15 +13,39 @@ const backend = axios.create({
 
 })
 
+export const getApiErrorMessage = (error: unknown, fallback: string) => {
+  if (axios.isAxiosError<{ message?: unknown; error?: unknown }>(error)) {
+    const responseData = error.response?.data
+    const message = responseData?.message ?? responseData?.error
+
+    if (typeof message === "string" && message.trim()) {
+      if (/not verified|verify your email/i.test(message)) {
+        return "Your email is not verified. Please verify your email to continue."
+      }
+
+      return message
+    }
+
+    return fallback
+  }
+
+  return error instanceof Error && error.message ? error.message : fallback
+}
+
 
 backend.interceptors.response.use(
   (res) => res,
 
   async (error) => {
     const originalRequest = error.config
+    const responseMessage = error.response?.data?.message
+    const isEmailVerificationError =
+      typeof responseMessage === "string" &&
+      /not verified|verify your email/i.test(responseMessage)
 
     if (
       error.response?.status === 401 &&
+      !isEmailVerificationError &&
       !originalRequest._retry
     ) {
       originalRequest._retry = true

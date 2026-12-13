@@ -1,6 +1,6 @@
 "use client"
 
-import { sendOtpToEmail, verifyOtp } from "@/api"
+import { getApiErrorMessage, sendOtpToEmail, verifyOtp } from "@/api"
 import { Button } from "@/components/ui/button"
 import React, { useRef, useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
@@ -12,15 +12,25 @@ function VerifyOtp() {
   const [otp, setOtp] = useState(
     new Array(digits).fill("")
   )
-
-
-
+  const [resendCooldown, setResendCooldown] = useState(60)
+  const [isResending, setIsResending] = useState(false)
+  const [requestError, setRequestError] = useState("")
 
   const digitRef = useRef<(HTMLInputElement | null)[]>([])
 
   useEffect(() => {
     digitRef.current[0]?.focus()
   }, [])
+
+  useEffect(() => {
+    if (resendCooldown === 0) return
+
+    const timeout = window.setTimeout(() => {
+      setResendCooldown((seconds) => Math.max(0, seconds - 1))
+    }, 1000)
+
+    return () => window.clearTimeout(timeout)
+  }, [resendCooldown])
 
   const handleText = (index: number, value: string) => {
     if (!/^\d?$/.test(value)) return
@@ -30,9 +40,6 @@ function VerifyOtp() {
     setOtp(newDigits)
 
     value && digitRef.current[index + 1]?.focus()
-    console.log(otp)
-    console.log("finalOtp",newDigits.join(""))
-
   }
 
   const handleOnKeyDown = (
@@ -45,22 +52,38 @@ function VerifyOtp() {
     }
   }
 
-  
-
   const handleOtpVerify = async () => {
-   try {
-     const finalOtp = otp.join("")
-     const res =  await verifyOtp(finalOtp) 
-     console.log(res.data?.data)
-     if (res.status === 200) {
-      router.push("/dashboard")
-      
-     }
- 
-   } catch (error: any) {
-    console.log(error.message)
-    
-   }
+    setRequestError("")
+
+    try {
+      const finalOtp = otp.join("")
+      const res = await verifyOtp(finalOtp)
+      if (res.status === 200) {
+        router.push("/dashboard")
+      }
+    } catch (error: unknown) {
+      setRequestError(
+        getApiErrorMessage(error, "Unable to verify the code. Please try again.")
+      )
+    }
+  }
+
+  const handleResend = async () => {
+    if (resendCooldown > 0 || isResending) return
+
+    setIsResending(true)
+    setRequestError("")
+
+    try {
+      await sendOtpToEmail()
+      setResendCooldown(60)
+    } catch (error: unknown) {
+      setRequestError(
+        getApiErrorMessage(error, "Unable to resend the code. Please try again.")
+      )
+    } finally {
+      setIsResending(false)
+    }
   }
 
   const isComplete = otp.every((digit) => digit !== "")
@@ -150,10 +173,28 @@ function VerifyOtp() {
         {/* Footer */}
         <div className="mt-6 text-center text-sm flex justify-center text-muted-foreground">
           Didn&apos;t receive code?{" "}
-          <p className="text-primary font-medium hover:underline cursor-pointer" onClick={() => sendOtpToEmail()}>
-            Resend
-          </p>
+          <button
+            type="button"
+            disabled={resendCooldown > 0 || isResending}
+            className={`font-medium ${
+              resendCooldown === 0 && !isResending
+                ? "text-primary hover:underline"
+                : "cursor-not-allowed text-muted-foreground"
+            }`}
+            onClick={handleResend}
+          >
+            {isResending
+              ? "Sending..."
+              : resendCooldown > 0
+                ? `Resend in 00:${String(resendCooldown).padStart(2, "0")}`
+                : "Resend"}
+          </button>
         </div>
+        {requestError && (
+          <p role="alert" className="mt-3 text-center text-sm text-destructive">
+            {requestError}
+          </p>
+        )}
       </div>
     </div>
   )

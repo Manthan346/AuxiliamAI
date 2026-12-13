@@ -40,7 +40,7 @@ export function HowItWorks({ onStart }: HowItWorksProps) {
           </ol>
         </div>
 
-        <CallToAction {...CTA_COPY} onStart={onStart} />
+       
       </div>
     </section>
   );

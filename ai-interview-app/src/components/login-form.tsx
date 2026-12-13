@@ -1,5 +1,5 @@
 "use client"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { Mail } from "lucide-react"
 import { useForm } from "react-hook-form"
@@ -14,10 +14,11 @@ import {
   SignupType,
   signupSchema,
 } from "@/lib/zod/user-validation"
-import { sendOtpToEmail, signUps } from "@/api"
+import { getApiErrorMessage, sendOtpToEmail, signUps } from "@/api"
   
 export function LoginForm() {
   const [mode, setMode] = useState<"signup" | "signin">("signup")
+  const [requestError, setRequestError] = useState("")
   const router = useRouter()
 
   const {
@@ -35,27 +36,21 @@ export function LoginForm() {
   const isSignIn = mode === "signin"
 
   const onSubmit = async (data: SignupType) => {
-    //calling bakend for user creation
-    const res = await signUps(data)
-    
-        //send otp to email
-       try {
-         sendOtpToEmail()
-       } catch (error:any) {
-          console.log(error.message) 
-       }
-       
-  
-    if (res.status === 200) {
+    setRequestError("")
+
+    try {
+      await signUps(data)
+      await sendOtpToEmail()
       router.push("/verify")
-
+      reset()
+    } catch (error: unknown) {
+      setRequestError(
+        getApiErrorMessage(
+          error,
+          "Unable to send the verification code. Please try again."
+        )
+      )
     }
-
-
-
-
-
-    reset()
   }
 
   return (
@@ -126,6 +121,12 @@ export function LoginForm() {
                       ? "Sign In"
                       : "Continue"}
                 </Button>
+
+                {requestError && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {requestError}
+                  </p>
+                )}
               </form>
 
               <p className="text-center text-xs leading-5 text-muted-foreground">
@@ -153,9 +154,10 @@ export function LoginForm() {
                 <button
                   type="button"
                   onClick={() =>
-                    setMode(
-                      isSignIn ? "signup" : "signin"
-                    )
+                    {
+                      setRequestError("")
+                      setMode(isSignIn ? "signup" : "signin")
+                    }
                   }
                   className="font-medium text-primary underline-offset-4 hover:underline"
                 >
