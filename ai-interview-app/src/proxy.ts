@@ -21,7 +21,7 @@ export function proxy(request: NextRequest) {
 
     return NextResponse.next()
   }
-
+  
   // Homepage
   if (pathname === "/") {
     if (hasToken) {
@@ -33,21 +33,10 @@ export function proxy(request: NextRequest) {
     return NextResponse.next()
   }
 
-  // Protect dashboard routes
-  if (!hasToken) {
-    const signIn = new URL("/signups", request.url)
-
-    signIn.searchParams.set(
-      "next",
-      pathname + request.nextUrl.search
-    )
-
-    return NextResponse.redirect(signIn)
-  }
-
   return NextResponse.next()
 }
 
 export const config = {
-  matcher: ["/", "/dashboard/:path*", "/signups"],
+  // Dashboard API endpoints enforce auth; their host-only cookie is not visible here.
+  matcher: ["/", "/signups"],
 }
