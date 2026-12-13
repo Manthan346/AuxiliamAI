@@ -1,7 +1,5 @@
-  export const emailSubject =(otp: string) => {
-    
-    
-    return `
+export const emailSubject = (otp: string) => {
+  return `
   <!DOCTYPE html>
   <html lang="en">
   <head>
@@ -32,7 +30,7 @@
     }
 
     .header {
-      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      background: linear-gradient(135deg, #16a34a, #22c55e);
       padding: 35px;
       text-align: center;
       color: white;
@@ -67,14 +65,14 @@
 
     .otp {
       display: inline-block;
-      background: #f3f4f6;
+      background: #f0fdf4;
       color: #111827;
       font-size: 34px;
       font-weight: bold;
       letter-spacing: 12px;
       padding: 18px 30px;
       border-radius: 14px;
-      border: 2px dashed #6366f1;
+      border: 2px dashed #22c55e;
     }
 
     .expire {
@@ -125,7 +123,7 @@
       </div>
 
       <div class="footer">
-        © 2026 AI-Interview. All rights reserved.
+        © 2026 Auxiliam AI. All rights reserved.
       </div>
 
     </div>
@@ -133,7 +131,5 @@
 
   </body>
   </html>
-
-  `
-
-  } 
+  `;
+};
