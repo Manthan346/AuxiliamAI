@@ -49,6 +49,7 @@ model Interview {
   overallScore Int?
   summary String?
   isCompleted Boolean @default(false)
+  isCancelled Boolean @default(false)
   strengths String[]
 
   weaknesses String[]

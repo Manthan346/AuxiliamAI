@@ -63,14 +63,24 @@ export const startSocket = (server: HttpServer) => {
     let isCleaningUp = false;
 
     try {
+      const interviewId = socket.handshake.auth?.interviewId;
+      if (typeof interviewId !== "string" || !interviewId) {
+        socket.emit("connection-error", {
+          type: "INTERVIEW_NOT_FOUND",
+          message: "Interview details not found. Please start a new interview.",
+        });
+        socket.disconnect();
+        return;
+      }
+
       // Get interview details
       interviewDetail = await prisma.interview.findFirst({
         where: {
-          userId: user.id
+          id: interviewId,
+          userId: user.id,
+          isCompleted: false,
+          isCancelled: false,
         },
-        orderBy: {
-          createdAt: "desc",
-        }
       })
       
       if (!interviewDetail) {

@@ -7,10 +7,12 @@ import { getAllInterview } from "../../controllers/session-controller/get-all-in
 import { getInterviewById } from "../../controllers/session-controller/get-interviewById";
 import { getInterviewQuestionsById } from "../../controllers/session-controller/get-interviewQuestionById";
 import { getInterviewOptions } from "../../controllers/session-controller/get-interview-options";
+import { cancelInterview } from "../../controllers/session-controller/cancel-interview";
 
 const interviewRouter = Router()
 
 interviewRouter.post("/create-interview", verifyUserUsingAccessToken ,validateBody(prepSchema), createSession)
+interviewRouter.patch("/:interviewId/cancel", verifyUserUsingAccessToken, cancelInterview)
 
 interviewRouter.get('/evaluation/:interviewId', getInterviewById)
 interviewRouter.get('/questions/:interviewId', getInterviewQuestionsById)

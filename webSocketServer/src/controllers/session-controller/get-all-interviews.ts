@@ -33,6 +33,7 @@ const  getAllInterview = asyncHandler(async(req: authRequest, res: Response) => 
             candidateName: true,
             createdAt: true,
             isCompleted: true,
+            isCancelled: true,
             experienceValue: true,
 
             
