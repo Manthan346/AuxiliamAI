@@ -43,7 +43,7 @@ function SetupStep({ Icon, label, status }: { Icon: React.ComponentType<React.SV
 }
 
 export function CallScreen() {
-  const { isMicOn, isCallActive, aiSpeaking, isAiThinking, handleAudio, handleEndCall, conversation, errorMsg, isSocketConnected, isWebSocketDisconnected, isTtsReady, isSttReady, isSetupComplete, setupStatus } =
+  const { isMicOn, isCallActive, isEndingCall, aiSpeaking, isAiThinking, handleAudio, handleEndCall, conversation, errorMsg, isSocketConnected, isWebSocketDisconnected, isTtsReady, isSttReady, isSetupComplete, setupStatus } =
     useVoiceCall();
   const router = useRouter()
 
@@ -188,7 +188,8 @@ export function CallScreen() {
           <AudioWave active={aiSpeaking || isMicOn} />
           <Participant
             name={candidate.name}
-            subtitle={candidate.role}
+            
+           
             kind="candidate"
             showMicIcon
             micOn={isMicOn && isCallActive}
@@ -201,6 +202,7 @@ export function CallScreen() {
         <Controls
           isMicOn={isMicOn}
           isCallActive={isCallActive}
+          isEndingCall={isEndingCall}
           onToggleMic={handleAudio}
           onEndCall={handleEndCall}
         />

@@ -98,6 +98,10 @@ export const createInterviewSession = (sessionDetail: PrepType) => {
   return backend.post("/api/v1/interview/create-interview", sessionDetail)
 }
 
+export const cancelInterview = (interviewId: string) => {
+  return backend.patch(`/api/v1/interview/${interviewId}/cancel`)
+}
+
 export const interviewEvaluationById = (id: ParamValue) => {
   return backend.get(`api/v1/interview/evaluation/${id}`)
 

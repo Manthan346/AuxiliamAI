@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { io, Socket } from "socket.io-client";
 import { TranscriptProps, userTranscript } from "../types/interview";
 import { useRouter } from "next/navigation";
+import { cancelInterview, getApiErrorMessage } from "@/api";
 
 export const useVoiceCall = () => {
   const [isMicOn, setIsMicOn] = useState(false);
@@ -12,6 +13,7 @@ export const useVoiceCall = () => {
   const [conversation, setConversation] = useState<TranscriptProps>({});
   const [isSocketConnected, setIsSocketConnected] = useState(false);
   const [isWebSocketDisconnected, SetisWebSocketDisconnected] = useState(false);
+  const [isEndingCall, setIsEndingCall] = useState(false);
 
   // New: Track TTS and STT readiness
   const [isTtsReady, setIsTtsReady] = useState(false);
@@ -20,6 +22,9 @@ export const useVoiceCall = () => {
   const [setupStatus, setSetupStatus] = useState<string>("connecting");
 
   const socketRef = useRef<Socket | null>(null);
+  const interviewIdRef = useRef<string | null>(null);
+  const interviewEndedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isEndingCallRef = useRef(false);
   const audioContextRef = useRef<AudioContext | null>(null);
   const nextStartTimeRef = useRef<number>(0);
   const audioSourcesRef = useRef<AudioBufferSourceNode[]>([]);
@@ -219,10 +224,38 @@ export const useVoiceCall = () => {
     }
   };
 
-  const handleEndCall = () => {
+  const handleEndCall = async () => {
+    const interviewId = interviewIdRef.current;
+    if (isEndingCallRef.current) return;
+    if (!interviewId) {
+      setErrorMsg("This interview session could not be identified. Please return to your interviews.");
+      return;
+    }
+
+    isEndingCallRef.current = true;
+    setIsEndingCall(true);
+    setErrorMsg("");
+
+    try {
+      await cancelInterview(interviewId);
+    } catch (error: unknown) {
+      isEndingCallRef.current = false;
+      setIsEndingCall(false);
+      setErrorMsg(
+        getApiErrorMessage(error, "Unable to cancel the interview. Please try again.")
+      );
+      return;
+    }
+
     // Set flag to indicate we're intentionally ending the call
     // This prevents the socket disconnect handler from resetting setup states
     setIsCallActive(false);
+    isIntentionalEndRef.current = true;
+
+    if (interviewEndedTimeoutRef.current) {
+      clearTimeout(interviewEndedTimeoutRef.current);
+      interviewEndedTimeoutRef.current = null;
+    }
 
     mediaRecorderRef.current?.stop();
     mediaStreamRef.current
@@ -250,13 +283,9 @@ export const useVoiceCall = () => {
     stopAllAiAudio();
     setIsAiThinking(false);
 
-    // Navigate to evaluation page if we have interview details
-    // Note: interviewDetail is not directly available in this hook
-    // We'll rely on the socket event for navigation but prevent state reset
-    isIntentionalEndRef.current = true;
-
     // Disconnect socket
     socketRef.current?.disconnect();
+    router.replace("/dashboard/your-interviews");
   };
 
   // Function to monitor user speaking during AI playback
@@ -294,9 +323,13 @@ export const useVoiceCall = () => {
   };
 
   useEffect(() => {
+    const interviewId = new URLSearchParams(window.location.search).get("interviewId");
+    interviewIdRef.current = interviewId;
+
     const socket = io(process.env.NEXT_PUBLIC_BASE_URL, {
       transports: ["websocket"],
       withCredentials: true,
+      auth: { interviewId },
     });
 
     socketRef.current = socket;
@@ -326,6 +359,9 @@ export const useVoiceCall = () => {
       console.error("Connection error:", data);
       setErrorMsg(data.message || "Failed to initialize interview services");
       setSetupStatus("error");
+      if (data.type === "INTERVIEW_NOT_FOUND") {
+        router.replace("/dashboard/your-interviews");
+      }
     });
 
     socket.on("transcript", (data: userTranscript) => {
@@ -346,9 +382,8 @@ export const useVoiceCall = () => {
     });
 
     socket.on("interview-ended", (data) => {
-      setTimeout(() => {
-        const RP = router.push(`/dashboard/your-interviews/evaluation/${data.interviewId}`);
-        console.log(RP);
+      interviewEndedTimeoutRef.current = setTimeout(() => {
+        router.replace(`/dashboard/your-interviews/evaluation/${data.interviewId}`);
       }, 10000);
     });
 
@@ -473,6 +508,10 @@ export const useVoiceCall = () => {
 
     return () => {
       socket.disconnect();
+      if (interviewEndedTimeoutRef.current) {
+        clearTimeout(interviewEndedTimeoutRef.current);
+        interviewEndedTimeoutRef.current = null;
+      }
       // Cleanup
       if (detectionLoopRef.current) {
         cancelAnimationFrame(detectionLoopRef.current);
@@ -506,6 +545,7 @@ export const useVoiceCall = () => {
   return {
     isMicOn,
     isCallActive,
+    isEndingCall,
     aiSpeaking,
     isAiThinking,
     handleAudio,

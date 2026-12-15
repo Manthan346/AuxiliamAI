@@ -155,31 +155,24 @@ function VerifyOtp() {
 
         {/* Verify Button */}
         <Button
+          type="button"
           disabled={!isComplete}
-          className={`mt-8 w-full h-12 rounded-3xl
-            font-medium text-sm
-            transition-all duration-200
-            ${
-              isComplete
-                ? "bg-primary text-primary-foreground hover:opacity-90 active:scale-[0.98]"
-                : "bg-muted text-muted-foreground cursor-not-allowed"
-            }
-          `}
+          className="mt-8 h-12 w-full rounded-xl text-base font-medium"
           onClick={()=> handleOtpVerify()}
         >
           Verify Code
         </Button>
 
         {/* Footer */}
-        <div className="mt-6 text-center text-sm flex justify-center text-muted-foreground">
+        <div className="mt-6 text-center text-sm  flex justify-center text-muted-foreground">
           Didn&apos;t receive code?{" "}
           <button
             type="button"
             disabled={resendCooldown > 0 || isResending}
             className={`font-medium ${
               resendCooldown === 0 && !isResending
-                ? "text-primary hover:underline"
-                : "cursor-not-allowed text-muted-foreground"
+                ? "text-primary ml-1  hover:underline"
+                : "cursor-not-allowed ml-1 text-muted-foreground"
             }`}
             onClick={handleResend}
           >

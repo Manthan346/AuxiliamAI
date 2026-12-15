@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { LogOut, PanelLeft, Settings } from "lucide-react"
 import { getUserEmail, signOutUser } from "@/api"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   DropdownMenu,
@@ -42,6 +43,7 @@ export function AppSidebar() {
   const [userEmail, setUserEmail] = React.useState("")
   const [logoutError, setLogoutError] = React.useState("")
   const [isSigningOut, setIsSigningOut] = React.useState(false)
+  const isMobile = useIsMobile()
   const username = userEmail.split("@", 1)[0].replace(/[^a-z]/gi, "") || "User"
   const pathname = usePathname()
   const router = useRouter()
@@ -158,7 +160,7 @@ export function AppSidebar() {
 
           <DropdownMenuContent
             className="w-56 rounded-lg"
-            side="right"
+            side={isMobile ? "top" : "right"}
             align="end"
             sideOffset={8}
           >

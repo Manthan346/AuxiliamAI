@@ -2,14 +2,14 @@
 import { NextResponse, type NextRequest } from "next/server"
 
 const ACCESS_COOKIE = "accessToken"
+const REFRESH_COOKIE = "refreshToken"
 
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname
 
-  // Check whether access token exists
   const accessToken = request.cookies.get(ACCESS_COOKIE)?.value
-
-  const hasToken = !!accessToken
+  const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value
+  const hasToken = Boolean(accessToken || refreshToken)
 
   // Public authentication route
   if (pathname === "/signups") {

@@ -15,6 +15,8 @@ export function CandidateRow({
   index: number;
 }) {
   const router = useRouter()
+  const status = candidate.isCompleted ? "COMPLETED" : "CANCELLED";
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -37,7 +39,7 @@ export function CandidateRow({
           </div>
         </div>
         <div className="md:hidden">
-          <StatusBadge status={candidate.isCompleted} />
+          <StatusBadge status={status} />
         </div>
       </div>
       <div className="col-span-6 text-sm text-foreground md:col-span-2">
@@ -45,7 +47,7 @@ export function CandidateRow({
         {candidate.experienceValue}
       </div>
       <div className="hidden md:col-span-2 md:block">
-        <StatusBadge status={candidate.isCompleted} />
+        <StatusBadge status={status} />
       </div>
       <div className="col-span-6 md:col-span-2">
         <div className="mb-1 text-xs text-muted-foreground md:hidden">Created</div>

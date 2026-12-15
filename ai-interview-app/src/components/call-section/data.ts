@@ -5,8 +5,8 @@ export const aura = {
 };
 
 export const candidate = {
-  name: "Alexander Chen",
-  role: "Software Engineering Candidate",
+  name: "You",
+ 
 };
 
 export const transcript = [

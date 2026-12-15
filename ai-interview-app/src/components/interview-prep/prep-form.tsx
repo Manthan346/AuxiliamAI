@@ -4,11 +4,19 @@ import { useEffect, useState } from "react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter } from "next/navigation"
-import { User, ChevronDown, ArrowRight, Sparkles } from "lucide-react"
-import {TriangleAlertIcon} from "lucide-react"
+import Link from "next/link"
+import { ArrowRight, BookOpenCheck, CircleHelp, User } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import {
   Select,
   SelectContent,
@@ -18,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 import { PrepType, prepSchema } from "@/lib/zod/prep-validation"
 import { createInterviewSession, getInterviewOptions } from "@/api"
@@ -27,6 +36,7 @@ import { createInterviewSession, getInterviewOptions } from "@/api"
 
 
 export function PrepForm() {
+  const isMobile = useIsMobile()
   type rolesType = {
     id: string,
     role: string
@@ -83,12 +93,12 @@ useEffect(() => {
 
   const onSubmit = async (data: PrepType) => {
     setIsSubmittingForm(true)
-    // Simulate API call
-   await createInterviewSession(data)
+    const response = await createInterviewSession(data)
+    const interviewId = response.data.data.sessionDetail.id
     console.log("Form Submitted:", data)
     setIsSubmittingForm(false)
     reset()
-    router.push("/call") // Add navigation when ready
+    router.push(`/call?interviewId=${encodeURIComponent(interviewId)}`)
   }
 
   return (
@@ -103,22 +113,71 @@ useEffect(() => {
             Enter your details
           </h1>
           
-          <div
-            role="note"
-            className="flex w-full items-start gap-3 rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-left text-sm text-foreground"
-          >
-            <TriangleAlertIcon
-              aria-hidden="true"
-              className="mt-0.5 size-5 shrink-0 text-primary"
-            />
-            <p className="leading-relaxed">
-              <span className="font-semibold text-primary">
-                Important:
-              </span>{" "}
-              Say <span className="font-semibold">&quot;hello&quot; to AI</span>{" "}
-              to start the interview.
-            </p>
-          </div>
+          <Sheet>
+            <SheetTrigger asChild>
+              <button
+                type="button"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm font-medium text-primary transition-colors hover:bg-primary/15"
+              >
+                <CircleHelp className="size-4 shrink-0" aria-hidden="true" />
+                Please click here to learn how the interview works
+              </button>
+            </SheetTrigger>
+            <SheetContent
+              side={isMobile ? "bottom" : "right"}
+              className="max-h-[90vh] overflow-y-auto data-[side=right]:inset-y-0 data-[side=right]:top-0 data-[side=right]:bottom-0 data-[side=right]:h-svh data-[side=right]:max-h-none sm:max-w-xl"
+            >
+              <SheetHeader className="border-b border-border px-6 py-5">
+                <div className="mb-2 flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <BookOpenCheck className="size-5" aria-hidden="true" />
+                </div>
+                <SheetTitle className="text-xl">Interview guide</SheetTitle>
+                <SheetDescription>
+                  Follow these steps to complete your AI interview and receive feedback.
+                </SheetDescription>
+              </SheetHeader>
+
+              <ol className="space-y-5 px-6 py-5 text-left">
+                <li className="flex gap-3">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">1</span>
+                  <p className="text-sm leading-6 text-muted-foreground">
+                    Fill in all your details: your name, years of experience, target role, and number of questions.
+                  </p>
+                </li>
+                <li className="flex gap-3">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">2</span>
+                  <p className="text-sm leading-6 text-muted-foreground">
+                    If you encounter an error during the interview, refresh the page and try again.
+                  </p>
+                </li>
+                <li className="flex gap-3">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">3</span>
+                  <p className="text-sm leading-6 text-muted-foreground">
+                    If you end the call yourself, the interview is cancelled and you will not receive AI feedback. Complete the full interview to receive your feedback.
+                  </p>
+                </li>
+                <li className="flex gap-3">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">4</span>
+                  <p className="text-sm leading-6 text-muted-foreground">
+                    If you need to stop early but still want feedback, tell the AI, &quot;Please cancel the interview,&quot; and let it finish the session. Do not end the call yourself.
+                  </p>
+                </li>
+                <li className="flex gap-3">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">5</span>
+                  <p className="text-sm leading-6 text-muted-foreground">
+                    If you have any issues,{" "}
+                    <Link
+                      href="/contact"
+                      className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
+                    >
+                      contact us
+                    </Link>{" "}
+                    and we&apos;ll be happy to help.
+                  </p>
+                </li>
+              </ol>
+            </SheetContent>
+          </Sheet>
         </div>
 
         {/* Form Section */}

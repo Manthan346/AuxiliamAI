@@ -41,11 +41,12 @@ function Ctl({ icon, label, variant = "default", large, disabled, onClick }: Ctl
 interface ControlsProps {
   isMicOn: boolean;
   isCallActive: boolean;
+  isEndingCall: boolean;
   onToggleMic: () => void;
   onEndCall: () => void;
 }
 
-export function Controls({ isMicOn, isCallActive, onToggleMic, onEndCall }: ControlsProps) {
+export function Controls({ isMicOn, isCallActive, isEndingCall, onToggleMic, onEndCall }: ControlsProps) {
   return (
     <FadeUp delay={0.7}>
       <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8">
@@ -54,7 +55,7 @@ export function Controls({ isMicOn, isCallActive, onToggleMic, onEndCall }: Cont
           label={isMicOn ? "MUTE" : "UNMUTE"}
           variant={isMicOn ? "active" : "default"}
           onClick={onToggleMic}
-          disabled={!isCallActive}
+          disabled={!isCallActive || isEndingCall}
         />
         <Ctl
           icon={<PhoneOff className="w-6 h-6" />}
@@ -62,7 +63,7 @@ export function Controls({ isMicOn, isCallActive, onToggleMic, onEndCall }: Cont
           variant="danger"
           large
           onClick={onEndCall}
-          disabled={!isCallActive}
+          disabled={!isCallActive || isEndingCall}
         />
      
       </div>

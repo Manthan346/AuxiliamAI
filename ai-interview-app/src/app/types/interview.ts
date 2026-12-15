@@ -98,6 +98,7 @@ export interface Candidate {
   numberOfQuestionValue: string
   status: CandidateStatus;
   isCompleted: boolean
+  isCancelled: boolean
   
   createdAt: string;
   createdBy?: string;

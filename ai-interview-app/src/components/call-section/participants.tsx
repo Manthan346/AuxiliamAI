@@ -4,7 +4,7 @@ import { ScaleIn } from "./motion-section";
 
 interface ParticipantProps {
   name: string;
-  subtitle: string;
+  subtitle?: string
   kind: "ai" | "candidate";
   micOn?: boolean;
   showMicIcon?: boolean;
@@ -16,6 +16,7 @@ interface ParticipantProps {
 export function Participant({
   name,
   subtitle,
+  
   kind,
   micOn,
   showMicIcon,
@@ -100,7 +101,11 @@ export function Participant({
 
       <div className="mt-6 text-center">
         <h2 className="text-lg md:text-2xl font-semibold text-foreground">{name}</h2>
-        <p className="text-xs md:text-sm text-muted-foreground mt-1 min-h-5 wrap-break-words">{subtitle}</p>
+        {subtitle && (
+          <p className="text-xs md:text-sm text-muted-foreground mt-1 min-h-5 wrap-break-words">
+            {subtitle}
+          </p>
+        )}
       </div>
     </ScaleIn>
   );
